@@ -1,0 +1,31 @@
+require 'csv'
+
+class CsvExportService
+  def initialize(transactions:, total_amount:)
+    @transactions = transactions
+    @total_amount = total_amount
+  end
+
+  def call
+    file_path = Rails.root.join("tmp/monthly_report.csv")
+
+    CSV.open(file_path, "w") do |csv|
+      csv << ["Branch", "Account", "Amount", "Transaction Date", "Report Type"]
+
+      @transactions.each do |transaction|
+        csv << [
+          transaction.branch,
+          transaction.account,
+          transaction.amount,
+          transaction.transaction_date,
+          transaction.report_type
+        ]
+      end
+
+      csv << []
+      csv << ["TOTAL AMOUNT", @total_amount]
+    end
+
+    file_path.to_s
+  end
+end
